@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JESMORAIS — Estratégia, Branding & Direção de Arte</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Serif:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    @font-face {
+      font-family: 'IBMPlexSansLocal';
+      src: url('fonts/IBMPlexSans.ttf') format('truetype-variations');
+      font-weight: 100 900;
+      font-stretch: 75% 100%;
+      font-display: swap;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #f0eee9; height: 100%; }
+    body {
+      font-family: 'IBMPlexSansLocal', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+    }
+    @keyframes jmFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    button { font-family: inherit; }
+    a { -webkit-tap-highlight-color: transparent; }
+  </style>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" src="design-canvas.jsx"></script>
+  <script type="text/babel" src="browser-window.jsx"></script>
+  <script type="text/babel" src="tweaks-panel.jsx"></script>
+  <script type="text/babel" src="shared.jsx"></script>
+  <script type="text/babel" src="direction-a.jsx"></script>
+  <script type="text/babel" src="direction-b.jsx"></script>
+
+  <script type="text/babel">
+    const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+      "darkMode": false,
+      "accent": "terracota"
+    }/*EDITMODE-END*/;
+
+    const ACCENT_OPTIONS = {
+      'terracota': 'oklch(0.62 0.13 45)',
+      'tijolo':    'oklch(0.50 0.14 30)',
+      'oliva':     'oklch(0.55 0.08 120)',
+      'cobalto':   'oklch(0.45 0.14 250)',
+      'preto':     '#1a1a1a',
+    };
+
+    function App() {
+      const [tweaks, setTweak] = useTweaks(TWEAK_DEFAULTS);
+      const [page, setPage] = React.useState('home');
+      const accent = ACCENT_OPTIONS[tweaks.accent] || ACCENT_OPTIONS.terracota;
+
+      return (
+        <>
+          <DesignCanvas>
+            <DCSection id="directions" title="JESMORAIS, dois caminhos." subtitle="Mesma alma editorial, dois ritmos. Use os Tweaks para navegar entre Home / Projetos / Contato — ou clique na imagem-portal de cada hero.">
+              <DCArtboard id="dir-a" label="A · Silêncio — manifesto + grid editorial" width={1280} height={800}>
+                <div data-jm-art="A" data-screen-label={`A · ${page}`} style={{ width: '100%', height: '100%' }}>
+                  <DirA page={page} setPage={setPage} dark={tweaks.darkMode} accent={accent} />
+                </div>
+              </DCArtboard>
+              <DCArtboard id="dir-b" label="B · Editorial — capa de revista + tabela" width={1280} height={800}>
+                <div data-jm-art="B" data-screen-label={`B · ${page}`} style={{ width: '100%', height: '100%' }}>
+                  <DirB page={page} setPage={setPage} dark={tweaks.darkMode} accent={accent} />
+                </div>
+              </DCArtboard>
+            </DCSection>
+          </DesignCanvas>
+
+          <TweaksPanel title="Tweaks">
+            <TweakSection label="Navegação" />
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 6 }}>
+              {[['home','Home'],['projects','Projetos'],['contact','Contato']].map(([p, lbl]) => (
+                <button key={p}
+                  onClick={() => setPage(p)}
+                  style={{
+                    padding: '8px 6px', fontSize: 11,
+                    letterSpacing: 0.4, fontFamily: 'inherit',
+                    border: page === p ? '1px solid #0A0A0A' : '1px solid rgba(0,0,0,0.15)',
+                    background: page === p ? '#0A0A0A' : 'rgba(255,255,255,0.6)',
+                    color: page === p ? 'white' : '#0A0A0A',
+                    cursor: 'pointer', borderRadius: 6,
+                  }}>{lbl}</button>
+              ))}
+            </div>
+
+            <TweakSection label="Cor-acento" />
+            <TweakSelect
+              label="Cor da imagem-portal"
+              value={tweaks.accent}
+              onChange={(v) => setTweak('accent', v)}
+              options={[
+                { value: 'terracota', label: 'Terracota' },
+                { value: 'tijolo',    label: 'Tijolo' },
+                { value: 'oliva',     label: 'Oliva' },
+                { value: 'cobalto',   label: 'Cobalto' },
+                { value: 'preto',     label: 'Preto (sem cor)' },
+              ]}
+            />
+
+            <TweakSection label="Modo" />
+            <TweakToggle
+              label="Modo escuro"
+              value={tweaks.darkMode}
+              onChange={(v) => setTweak('darkMode', v)}
+            />
+          </TweaksPanel>
+        </>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
